@@ -199,31 +199,43 @@
     return api('GET', '/api/map').then(function (r) {
       if (token !== routeToken) return;
       var counts = {}; r.locations.forEach(function (l) { counts[l.location] = l; });
-      var svg = '<svg viewBox="0 0 800 520" role="img" aria-label="Illustrated campus map with item counts at each location">' +
-        '<defs><pattern id="grass" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#d9f0df"/><circle cx="4" cy="5" r="1.2" fill="#bfe3c9"/><circle cx="11" cy="11" r="1.2" fill="#bfe3c9"/></pattern></defs>' +
-        '<rect width="800" height="520" rx="16" fill="url(#grass)"/>' +
-        '<path d="M20 450 L140 450 L400 300 L400 520 M400 300 L700 200 M400 300 L220 240 M400 300 L400 120 M590 150 L590 300 M230 150 L230 330" stroke="#f4f1e6" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<path d="M20 450 L140 450 L400 300 M400 300 L700 200 M400 300 L220 240 M400 300 L400 120" stroke="#e3dcc4" stroke-width="2" stroke-dasharray="8 8" fill="none"/>' +
-        '<rect x="150" y="270" width="150" height="120" rx="60" fill="#c4e8cd" stroke="#a6d6b2" stroke-width="3"/>' +
-        '<text x="225" y="335" text-anchor="middle" font-size="13" fill="#3d7a52" font-weight="700">FIELD</text>' +
+      var svg = '<svg viewBox="0 0 1000 680" role="img" aria-label="Schematic map of the RV University Mysuru campus with lost and found counts at each building">' + LL.CAMPUS_SVG +
         LOCS.map(function (l) {
           var c = counts[l.id] || { lost: 0, found: 0 }, cl = c.lost, cf = c.found;
           return '<g class="pin" tabindex="0" role="button" data-loc="' + esc(l.id) + '" aria-label="' + esc(l.id + ': ' + cl + ' lost, ' + cf + ' found') + '">' +
-            '<circle class="pin-bg" cx="' + l.x + '" cy="' + l.y + '" r="30" fill="#fff" stroke="#3b5bff" stroke-width="3"/>' +
-            '<text x="' + l.x + '" y="' + (l.y + 9) + '" text-anchor="middle" font-size="26">' + l.icon + '</text>' +
-            '<text x="' + l.x + '" y="' + (l.y + 54) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#0f1f3d" stroke="#fff" stroke-width="4" paint-order="stroke">' + esc(l.id) + '</text>' +
-            (cl ? '<circle cx="' + (l.x - 24) + '" cy="' + (l.y - 24) + '" r="12" fill="#e5484d"/><text x="' + (l.x - 24) + '" y="' + (l.y - 19) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">' + cl + '</text>' : '') +
-            (cf ? '<circle cx="' + (l.x + 24) + '" cy="' + (l.y - 24) + '" r="12" fill="#12a150"/><text x="' + (l.x + 24) + '" y="' + (l.y - 19) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">' + cf + '</text>' : '') +
+            '<circle class="pin-bg" cx="' + l.x + '" cy="' + l.y + '" r="17" fill="#fff" stroke="#3b5bff" stroke-width="2.5"/>' +
+            '<text x="' + l.x + '" y="' + (l.y + 6) + '" text-anchor="middle" font-size="16">' + l.icon + '</text>' +
+            '<text x="' + l.x + '" y="' + (l.y + 32) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#0b1530" stroke="#fff" stroke-width="3.5" paint-order="stroke">' + esc(l.short || l.id) + '</text>' +
+            (cl ? '<circle cx="' + (l.x - 15) + '" cy="' + (l.y - 15) + '" r="9" fill="#e5484d" stroke="#fff" stroke-width="1.5"/><text x="' + (l.x - 15) + '" y="' + (l.y - 11) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">' + cl + '</text>' : '') +
+            (cf ? '<circle cx="' + (l.x + 15) + '" cy="' + (l.y - 15) + '" r="9" fill="#12a150" stroke="#fff" stroke-width="1.5"/><text x="' + (l.x + 15) + '" y="' + (l.y - 11) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">' + cf + '</text>' : '') +
             '</g>';
         }).join('') + '</svg>';
-      el.innerHTML = '<div class="wrap"><div class="page-head"><span class="eyebrow">Where things go missing</span><h1>Campus map</h1>' +
-        '<p>Counts are calculated by the database. Red pins are lost items, green pins are found items. Select a place to open its listings.</p></div>' +
-        '<div class="map-layout"><div class="map-box">' + svg + '</div><div class="loc-list">' +
+      el.innerHTML = '<div class="wrap"><div class="page-head"><span class="eyebrow">Where things go missing</span><h1>RV University Mysuru campus map</h1>' +
+        '<p>Counts come from the database: red shows lost items, green shows found items at each building. Select a building to open its listings. ' +
+        'The 3D model and the plan are based on the official campus design (YV Architects); positions and heights are approximate.</p></div>' +
+        '<div class="map-tools"><div class="tabs" role="group" aria-label="Map view"><button type="button" id="mv3d" aria-pressed="true">3D campus</button><button type="button" id="mv2d" aria-pressed="false">2D plan</button></div>' +
+        '<span class="map-hint" id="mapHint">Drag to rotate · scroll or pinch to zoom · right-drag to move</span>' +
+        '<button type="button" class="btn btn-ghost btn-sm" id="mapReset">Reset view</button></div>' +
+        '<div class="map-layout"><div class="map-box"><div class="map3d" id="map3d"><div class="map3d-load">Loading 3D campus…</div></div><div id="map2d" hidden>' + svg + '</div></div><div class="loc-list">' +
         LOCS.map(function (l) {
           var c = counts[l.id] || { lost: 0, found: 0 };
           return '<button type="button" class="loc-item" data-loc="' + esc(l.id) + '"><span>' + l.icon + ' <b>' + esc(l.id) + '</b></span>' +
             '<span class="n"><span class="pill l">' + c.lost + ' lost</span><span class="pill f">' + c.found + ' found</span></span></button>';
         }).join('') + '</div></div></div>';
+      var box3 = $('#map3d'), box2 = $('#map2d'), b3 = $('#mv3d'), b2 = $('#mv2d'), hint = $('#mapHint'), reset = $('#mapReset'), view3 = null;
+      function show(three) {
+        box3.hidden = !three; box2.hidden = three; hint.hidden = !three; reset.hidden = !three;
+        b3.setAttribute('aria-pressed', String(three)); b2.setAttribute('aria-pressed', String(!three));
+      }
+      function fallback() { show(false); b3.disabled = true; b3.title = '3D view needs WebGL, which this browser does not provide'; }
+      b3.addEventListener('click', function () { if (view3) show(true); });
+      b2.addEventListener('click', function () { show(false); });
+      reset.addEventListener('click', function () { if (view3) view3.reset(); });
+      import('./map3d.js').then(function (m) {
+        if (token !== routeToken || !box3.isConnected) return;
+        box3.innerHTML = '';
+        view3 = m.mount(box3, LOCS, counts, function (id) { filters = { tab: 'all', cat: 'all', loc: id, role: 'all', q: '', sort: 'new' }; go('#/browse'); });
+      }).catch(function () { fallback(); });
     });
   };
 
@@ -291,7 +303,7 @@
       '<div class="section-head"><h2>What is inside</h2></div><div class="two" style="align-items:start">' +
       '<div class="panel"><h3>Features</h3><ul><li>Accounts with hashed passwords and cookie sessions</li><li>Validated reports with photo upload, checked again on the server</li><li>Server-side search, filters and sorting over a SQLite database</li><li>Possible-match engine computed by the API</li><li>Verification question: contact unlocks only after a correct answer</li><li>Owner-only claims list, mark-returned and delete</li><li>Campus map, success wall, dark mode, responsive layout</li></ul></div>' +
       '<div class="panel"><h3>Built with &amp; tools used</h3><div class="tools-grid">' +
-      [['figma', 'Figma', 'UI design'], ['vscode', 'VS Code', 'Editor'], ['html5', 'HTML5', 'Markup'], ['css3', 'CSS3', 'Styling'], ['js', 'JavaScript', 'Front end'], ['node', 'Node.js', 'Runtime'], ['express', 'Express', 'REST API'], ['sqlite', 'SQLite', 'Database'], ['playwright', 'Playwright', 'Testing'], ['github', 'GitHub', 'Version control'], ['render', 'Render', 'Hosting']].map(function (t) {
+      [['figma', 'Figma', 'UI design'], ['vscode', 'VS Code', 'Editor'], ['html5', 'HTML5', 'Markup'], ['css3', 'CSS3', 'Styling'], ['js', 'JavaScript', 'Front end'], ['node', 'Node.js', 'Runtime'], ['express', 'Express', 'REST API'], ['sqlite', 'SQLite', 'Database'], ['threejs', 'three.js', '3D campus map'], ['playwright', 'Playwright', 'Testing'], ['github', 'GitHub', 'Version control'], ['render', 'Render', 'Hosting']].map(function (t) {
         return '<div class="tool"><span><img src="assets/tools/' + t[0] + '.svg" alt="" width="28" height="28"></span>' + t[1] + '<small class="muted" style="font-weight:500">' + t[2] + '</small></div>';
       }).join('') + '</div>' +
       '<div class="figma-cta"><img src="assets/tools/figma.svg" alt="" width="28" height="28"><div><b>Designed in Figma</b><br><a href="https://www.figma.com/design/UMs9bjTE4GUmgIDrXDdxZp" target="_blank" rel="noopener">Open the LostLoop design file</a></div></div>' +

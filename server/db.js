@@ -1,7 +1,8 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const Database = require('better-sqlite3');
+// SQLite is built into Node.js 22.13+ (node:sqlite), so no native module has to be downloaded or compiled.
+const { DatabaseSync } = require('node:sqlite');
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
@@ -49,10 +50,14 @@ CREATE INDEX IF NOT EXISTS idx_claims_item_user  ON claims(item_id, user_id);
 
 function openDb(file) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
-  const db = new Database(file);
-  db.pragma('journal_mode = WAL');
-  db.pragma('foreign_keys = ON');
+  const db = new DatabaseSync(file);
+  db.exec(file === ':memory:' ? 'PRAGMA foreign_keys = ON;' : 'PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   db.exec(SCHEMA);
+  // small helper so callers can run several statements atomically
+  db.transaction = (fn) => (...args) => {
+    db.exec('BEGIN');
+    try { const r = fn(...args); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; }
+  };
   return db;
 }
 module.exports = { openDb };

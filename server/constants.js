@@ -6,6 +6,7 @@ const CATEGORIES = [
   { id: 'keys', label: 'Keys' }, { id: 'electronics', label: 'Electronics' }, { id: 'clothing', label: 'Clothing' },
   { id: 'accessories', label: 'Accessories' }, { id: 'other', label: 'Other' }
 ];
-const LOCATIONS = ['Main Block', 'Library', 'Cafeteria', 'Auditorium', 'Sports Ground', 'Hostel Block', 'Main Gate & Parking'];
+// Real buildings of the RV University Mysuru campus, as named on the official campus plan.
+const LOCATIONS = ['Administrative Block', 'Auditorium', 'Sports Complex', 'Stadium', 'South Café & Pavilion', 'Library', 'North Café', 'School of Engineering', 'School of Pure & Applied Sciences', 'School of Business', 'School of Management', 'School of Allied Health Sciences', 'School of Pharmacy', 'Boys\' Hostel', 'Girls\' Hostel', 'Faculty Housing', 'Guest House', 'Post Office', 'Main Gate & Parking'];
 const ROLES = ['Student', 'Faculty', 'Staff'];
 module.exports = { CATEGORIES, LOCATIONS, ROLES };

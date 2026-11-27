@@ -16,7 +16,7 @@ test('health, meta and stats endpoints work', async () => {
   const c = client(S.base);
   assert.equal((await c.get('/api/health')).json.status, 'ok');
   const meta = (await c.get('/api/meta')).json;
-  assert.equal(meta.categories.length, 8); assert.equal(meta.locations.length, 7);
+  assert.equal(meta.categories.length, 8); assert.equal(meta.locations.length, 19);
   const st = (await c.get('/api/stats')).json;
   assert.deepEqual([st.active, st.lost, st.found, st.returned, st.users], [10, 5, 5, 2, 4]);
 });

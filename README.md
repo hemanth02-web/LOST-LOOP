@@ -7,10 +7,10 @@ Team: Aromal P (2RUA26BCA0026), C D Sarthak Belliappa (2RUA26BCA0032), Mary Sher
 Pitch deck (web presentation): open `public/presentation/index.html`, or /presentation/ on the running site.
 UI design: Figma file https://www.figma.com/design/UMs9bjTE4GUmgIDrXDdxZp (page "v2 – Final UI": light/dark colour tokens, Inter text styles, shadows, reusable components and screens; page "v1 – First draft": early screens). The CSS in `public/css/styles.css` uses the same tokens and component sizes. Extra Figma screens can be generated with the plugin in `LostLoop_Figma_Plugin`.
 
-Full-stack web app: Node.js + Express REST API, SQLite database, bcrypt + JWT cookie login, photo upload, server-side matching.
+Full-stack web app: Node.js + Express REST API, SQLite database (built into Node.js, nothing to compile), bcrypt + JWT cookie login, photo upload, server-side matching.
 
 ## Run it
-1. Install Node.js LTS (https://nodejs.org).
+1. Install Node.js 22.13 or newer (https://nodejs.org). No Python or build tools are needed.
 2. Double-click `start.bat` (or run `npm install` then `npm start`).
 3. Open http://localhost:3000
 
