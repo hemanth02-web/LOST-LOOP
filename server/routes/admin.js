@@ -33,7 +33,7 @@ module.exports = function adminRoutes(db, auth) {
       params.push(like, like, like, like, like, like, w.replace(/^#/, ''));
     });
     const SORTS = {
-      new: 'i.created_at DESC', old: 'i.created_at ASC', date_desc: 'i.date DESC, i.created_at DESC', date_asc: 'i.date ASC, i.created_at ASC',
+      new: 'i.created_at DESC, i.id DESC', old: 'i.created_at ASC, i.id ASC', date_desc: 'i.date DESC, i.created_at DESC', date_asc: 'i.date ASC, i.created_at ASC',
       az: 'i.title COLLATE NOCASE ASC', location: 'i.location COLLATE NOCASE ASC, i.date DESC', claims: 'claims DESC, i.created_at DESC'
     };
     const order = SORTS[q.sort] || SORTS.new;

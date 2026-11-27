@@ -66,10 +66,13 @@ function seed(db) {
   const ids = {};
   db.transaction(() => {
     USERS.forEach(([n, e, p, r, a]) => { ids[e] = insU.run(n, e, bcrypt.hashSync(p, 10), r, a, Date.now()).lastInsertRowid; });
-    ITEMS.forEach(([owner, type, cat, title, loc, desc, contact, vq, va, ago, status], i) => {
-      const created = Date.now() - ago * DAY - i * 3600000;
-      insI.run(ids[owner], type, cat, title, desc, loc, daysAgo(ago), contact, vq, va, status || 'active', created, status === 'returned' ? Date.now() - (ago - 4) * DAY : null);
-    });
+    // Insert oldest first, so report IDs follow the order in which the reports were made.
+    const now = Date.now();
+    ITEMS.map((row, i) => ({ row, created: now - row[9] * DAY - i * 3500000 }))
+      .sort((a, b) => a.created - b.created)
+      .forEach(({ row: [owner, type, cat, title, loc, desc, contact, vq, va, ago, status], created }) => {
+        insI.run(ids[owner], type, cat, title, desc, loc, daysAgo(ago), contact, vq, va, status || 'active', created, status === 'returned' ? Date.now() - (ago - 4) * DAY : null);
+      });
   })();
 }
 
