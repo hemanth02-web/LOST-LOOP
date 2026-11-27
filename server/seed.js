@@ -68,7 +68,8 @@ function seed(db) {
     USERS.forEach(([n, e, p, r, a]) => { ids[e] = insU.run(n, e, bcrypt.hashSync(p, 10), r, a, Date.now()).lastInsertRowid; });
     // Insert oldest first, so report IDs follow the order in which the reports were made.
     const now = Date.now();
-    ITEMS.map((row, i) => ({ row, created: now - row[9] * DAY - i * 3500000 }))
+    // Each report is timestamped on its own lost/found day (from 10:00, a few minutes apart) and never in the future.
+    ITEMS.map((row, i) => ({ row, created: Math.min(new Date(daysAgo(row[9]) + 'T10:00:00').getTime() + i * 7 * 60000, now - (ITEMS.length - i) * 60000) }))
       .sort((a, b) => a.created - b.created)
       .forEach(({ row: [owner, type, cat, title, loc, desc, contact, vq, va, ago, status], created }) => {
         insI.run(ids[owner], type, cat, title, desc, loc, daysAgo(ago), contact, vq, va, status || 'active', created, status === 'returned' ? Date.now() - (ago - 4) * DAY : null);

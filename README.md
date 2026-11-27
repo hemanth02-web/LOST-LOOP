@@ -1,4 +1,4 @@
-# LostLoop – Campus Lost & Found Portal
+# LostLoop: A Smart Campus Lost and Found Portal
 
 Group 9, BCA Section A, RV University Mysuru (CS1385 Web & UX Design).
 

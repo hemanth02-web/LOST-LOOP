@@ -1,7 +1,7 @@
 {
   "name": "lostloop",
   "version": "2.0.0",
-  "description": "LostLoop \u2013 Campus Lost & Found Portal (Node.js, Express, built-in SQLite)",
+  "description": "LostLoop: A Smart Campus Lost and Found Portal (Node.js, Express, built-in SQLite)",
   "main": "server/index.js",
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server/index.js",

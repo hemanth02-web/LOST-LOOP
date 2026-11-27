@@ -107,7 +107,7 @@
         '<div class="float">' + ic('check') + st.returned + ' items reunited with owners</div></div>' : '<div></div>';
       el.innerHTML = '<div class="wrap">' +
         '<section class="hero"><div>' +
-        '<span class="pill-dark">RV University · Campus Lost &amp; Found</span>' +
+        '<span class="pill-dark">RV University · A Smart Campus Lost and Found Portal</span>' +
         '<h1 class="h-display">Lost something? <em>Let\'s bring it back.</em></h1>' +
         '<p class="lead">One trusted place for students, faculty and staff to report lost belongings, post what they found and get items home, safely.</p>' +
         '<form class="hero-search" id="heroSearch" role="search">' + ic('search') +
@@ -290,7 +290,7 @@
   views.about = function (el) {
     var team = [['Aromal P', '2RUA26BCA0026', 'AP'], ['C D Sarthak Belliappa', '2RUA26BCA0032', 'SB'], ['Mary Sherin T G', '2RUA26BCA0061', 'MS'], ['Hemanth Suresh', '2RUA26BCA0005', 'HS']];
     el.innerHTML = '<div class="wrap"><div class="page-head"><span class="eyebrow">About the project</span><h1>Built for RV University</h1>' +
-      '<p>LostLoop is the mini project of Group 9 for the course Web &amp; UX Design (CS1385), BCA Section A, RV University, Mysuru, academic year 2026–2027.</p></div>' +
+      '<p><b>LostLoop: A Smart Campus Lost and Found Portal</b> is the mini project of Group 9 for the course Web &amp; UX Design (CS1385), BCA Section A, RV University, Mysuru, academic year 2026–2027.</p></div>' +
       '<div class="two"><div class="panel"><h3>The problem</h3><p class="muted">ID cards, books, bags, keys and electronics are lost every week in classrooms, the library, the cafeteria and the grounds. When something is found there is no single place to publish it, and word of mouth is easily missed.</p>' +
       '<h3>Our solution</h3><p class="muted" style="margin:0">One central website backed by a real server and database, where anyone with an account can report, search and match lost and found items, with verified, privacy-aware handovers.</p></div>' +
       '<img src="assets/team.png" alt="Illustration of a student team working together" style="border-radius:20px;max-height:340px;margin:auto"></div>' +
@@ -399,7 +399,7 @@
     $$('.nav a').forEach(function (a) { a.classList.toggle('active', a.dataset.route === name); });
     $('#nav').classList.remove('open');
     $('#menuBtn').setAttribute('aria-expanded', 'false');
-    document.title = (name === 'home' ? '' : cap(name) + ' · ') + 'LostLoop – Campus Lost & Found Portal';
+    document.title = (name === 'home' ? '' : cap(name) + ' · ') + 'LostLoop: A Smart Campus Lost and Found Portal';
     if (!window.__noScroll) window.scrollTo(0, 0);
     return p;
   }
