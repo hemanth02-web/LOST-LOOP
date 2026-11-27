@@ -10,6 +10,11 @@
     { id: 'electronics', label: 'Electronics', icon: '🎧', tint: '#d8d4ff' },
     { id: 'clothing',    label: 'Clothing',    icon: '🧥', tint: '#d4f1e4' },
     { id: 'accessories', label: 'Accessories', icon: '⌚', tint: '#f9d9f0' },
+    { id: 'wallets',     label: 'Wallets & Purses', icon: '👛', tint: '#f3e1d2' },
+    { id: 'stationery',  label: 'Stationery',  icon: '✏️', tint: '#fde2cf' },
+    { id: 'sports',      label: 'Sports Gear', icon: '⚽', tint: '#d6f0d0' },
+    { id: 'documents',   label: 'Documents & Files', icon: '📄', tint: '#e2ecf5' },
+    { id: 'lab',         label: 'Lab Gear',    icon: '🥼', tint: '#d5eef2' },
     { id: 'other',       label: 'Other',       icon: '📦', tint: '#e3e8f0' }
   ];
   /* Buildings of the RV University Mysuru campus (official plan by YV Architects).

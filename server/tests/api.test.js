@@ -16,9 +16,9 @@ test('health, meta and stats endpoints work', async () => {
   const c = client(S.base);
   assert.equal((await c.get('/api/health')).json.status, 'ok');
   const meta = (await c.get('/api/meta')).json;
-  assert.equal(meta.categories.length, 8); assert.equal(meta.locations.length, 19);
+  assert.equal(meta.categories.length, 13); assert.equal(meta.locations.length, 19);
   const st = (await c.get('/api/stats')).json;
-  assert.deepEqual([st.active, st.lost, st.found, st.returned, st.users], [10, 5, 5, 2, 4]);
+  assert.deepEqual([st.active, st.lost, st.found, st.returned, st.users], [31, 15, 16, 6, 4]);
 });
 
 test('frontend constants match the server constants', () => {
@@ -62,7 +62,7 @@ test('login: wrong password and unknown email give the same error; logout ends t
 
 test('public list never leaks contact details or verification answers', async () => {
   const items = await find(client(S.base));
-  assert.equal(items.length, 10);
+  assert.equal(items.length, 31);
   items.forEach((i) => { assert.equal(i.contact, undefined); assert.equal(i.verify_answer, undefined); assert.equal(i.answer, undefined); });
   const one = (await client(S.base).get('/api/items/' + items[0].id)).json.item;
   assert.equal(one.contact, undefined);
@@ -71,20 +71,20 @@ test('public list never leaks contact details or verification answers', async ()
 test('search, filters and sorting run in SQL', async () => {
   const c = client(S.base);
   assert.deepEqual((await find(c, '&q=bag')).map((i) => i.title), ['Red Backpack']);
-  assert.equal((await find(c, '&type=lost&role=Student')).length, 4);
+  assert.equal((await find(c, '&type=lost&role=Student')).length, 12);
   assert.equal((await find(c, '&location=Library')).length, 2);
   assert.equal((await find(c, '&category=keys')).length, 1);
   assert.equal((await find(c, '&q=electronics')).length, 2);            // category label search
   const az = (await find(c, '&sort=az')).map((i) => i.title);
   assert.deepEqual(az, [...az].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })));
-  assert.equal((await c.get('/api/items?status=returned')).json.total, 2);
+  assert.equal((await c.get('/api/items?status=returned')).json.total, 6);
 });
 
 test('SQL injection attempts are harmless', async () => {
   const c = client(S.base);
   const r = await c.get('/api/items?q=' + encodeURIComponent("x' OR 1=1; DROP TABLE items;--"));
   assert.equal(r.status, 200); assert.equal(r.json.items.length, 0);
-  assert.equal((await c.get('/api/stats')).json.active, 10);
+  assert.equal((await c.get('/api/stats')).json.active, 31);
   assert.equal((await c.get('/api/items/1%20OR%201=1')).status, 404);
 });
 
@@ -152,7 +152,7 @@ test('only the poster (or an admin) can see claims, mark returned or delete', as
   const done = await owner.post('/api/items/' + earbuds.id + '/return');
   assert.equal(done.json.item.status, 'returned');
   assert.equal((await other.post('/api/items/' + earbuds.id + '/claims', { contact: 'a@rvu.edu.in' })).status, 409); // already returned
-  assert.equal((await client(S.base).get('/api/stats')).json.returned, 3);
+  assert.equal((await client(S.base).get('/api/stats')).json.returned, 7);
   // admin may delete someone else's report
   const admin = client(S.base); await admin.login('admin@rvu.edu.in', 'Admin@1234');
   assert.equal((await admin.del('/api/items/' + earbuds.id)).json.ok, true);
@@ -169,7 +169,7 @@ test('possible matches are computed on the server', async () => {
   const none = (await c.get('/api/items/' + hood.id + '/matches')).json.matches;
   assert.equal(none.length, 0);
   const s = (await find(c, '&q=staff')).find((i) => i.title.startsWith('Staff'));
-  const id = (await find(c, '&q=student id'))[0];
+  const id = (await find(c, '&q=student id')).find((i) => i.title === 'Student ID Card');
   const mm = (await c.get('/api/items/' + id.id + '/matches')).json.matches;
   assert.equal(mm[0].item.title, 'Staff Lanyard & ID'); assert.ok(mm[0].score >= 50 && mm[0].same);
   assert.ok(s);

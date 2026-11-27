@@ -23,7 +23,37 @@ const ITEMS = [
   ['student@rvu.edu.in', 'lost', 'clothing', 'Grey Hoodie', "Boys' Hostel", 'Grey zip-up hoodie, size M, with a small university logo. Left on the common-room sofa.', '9611122334', '', '', 6],
   ['student@rvu.edu.in', 'found', 'other', 'Steel Water Bottle', 'Sports Complex', 'Dark green insulated 1L bottle with a dented base and a sticker of a mountain.', '9632145870', 'Which sticker is on it?', 'mountain', 7],
   ['student@rvu.edu.in', 'lost', 'accessories', 'Black Spectacles Case', 'School of Pure & Applied Sciences', 'Hard black case with prescription spectacles inside. Returned to the owner by a friend.', '9500011122', '', '', 9, 'returned'],
-  ['staff@rvu.edu.in', 'found', 'bags', 'Blue Laptop Sleeve', 'Library', 'Padded 14-inch sleeve, handed to the library desk and collected by the owner.', 'staff@rvu.edu.in', 'What is inside the front pocket?', 'pen', 10, 'returned']
+  ['staff@rvu.edu.in', 'found', 'bags', 'Blue Laptop Sleeve', 'Library', 'Padded 14-inch sleeve, handed to the library desk and collected by the owner.', 'staff@rvu.edu.in', 'What is inside the front pocket?', 'pen', 10, 'returned'],
+  // Wallets & Purses
+  ['student@rvu.edu.in', 'lost', 'wallets', 'Brown Leather Wallet', 'School of Business', 'Bi-fold brown wallet with a library card and a bus pass inside. Dropped between the classrooms and the bus bay.', 'student@rvu.edu.in', '', '', 1],
+  ['staff@rvu.edu.in', 'found', 'wallets', 'Brown Bi-fold Wallet', 'Administrative Block', 'Handed in at the front office. Contains a few cards and no cash.', 'staff@rvu.edu.in', 'What colour is the bus pass?', 'blue', 0],
+  ['student@rvu.edu.in', 'found', 'wallets', 'Small Coin Purse', "Girls' Hostel", 'Zip coin purse with a keychain attached, found on a table in the hostel mess.', 'student@rvu.edu.in', 'What animal is on the keychain?', 'cat', 2],
+  ['faculty@rvu.edu.in', 'lost', 'wallets', 'Slim Card Holder', 'Faculty Housing', 'Grey slim card holder with two cards and some visiting cards. Probably dropped on the walk to the housing block.', 'faculty@rvu.edu.in', '', '', 5],
+  ['student@rvu.edu.in', 'lost', 'wallets', 'Green Canvas Wallet', 'Library', 'Velcro wallet with a college bus pass. The owner collected it from the library desk.', 'student@rvu.edu.in', '', '', 11, 'returned'],
+  // Stationery
+  ['student@rvu.edu.in', 'lost', 'stationery', 'Scientific Calculator', 'School of Engineering', 'Casio fx-991ES with initials scratched on the back cover. Left in the exam hall after the morning paper.', 'student@rvu.edu.in', '', '', 0],
+  ['student@rvu.edu.in', 'found', 'stationery', 'Geometry Box', 'School of Pure & Applied Sciences', 'Metal geometry box with a compass and two pencils, found under a lab bench.', 'student@rvu.edu.in', 'What colour is the box?', 'blue', 2],
+  ['faculty@rvu.edu.in', 'found', 'stationery', 'Fountain Pen', 'Auditorium', 'Fountain pen with a gold clip, found on the front row after an event.', 'faculty@rvu.edu.in', 'What colour is the pen?', 'maroon', 3],
+  ['student@rvu.edu.in', 'lost', 'stationery', 'A4 Spiral Notebook', 'North Café', 'Red A4 spiral notebook with this semester\'s chemistry lab notes. Name written on the inside cover.', 'student@rvu.edu.in', '', '', 3],
+  ['staff@rvu.edu.in', 'found', 'stationery', 'Pencil Pouch', 'South Café & Pavilion', 'Transparent zip pouch with highlighters and an eraser, left on a table.', 'staff@rvu.edu.in', 'How many highlighters are inside?', '3', 4],
+  // Sports Gear
+  ['student@rvu.edu.in', 'lost', 'sports', 'Cricket Bat', 'Stadium', 'English willow bat with a black grip and the owner\'s initials on the back of the blade.', 'student@rvu.edu.in', '', '', 2],
+  ['staff@rvu.edu.in', 'found', 'sports', 'Football (Size 5)', 'Sports Complex', 'White and blue football found near the court after evening practice.', 'staff@rvu.edu.in', 'Which brand is printed on the ball?', 'nivia', 1],
+  ['student@rvu.edu.in', 'lost', 'sports', 'Badminton Racket', 'Sports Complex', 'Racket in a black zipped cover. Strings were replaced last week.', 'student@rvu.edu.in', '', '', 4],
+  ['student@rvu.edu.in', 'found', 'sports', 'Running Shoes', "Boys' Hostel", 'Pair of grey running shoes left near the hostel gym.', 'student@rvu.edu.in', 'What size are the shoes?', '9', 6],
+  ['faculty@rvu.edu.in', 'lost', 'sports', 'Yoga Mat', 'Sports Complex', 'Purple yoga mat rolled up with a strap. Collected from the sports office.', 'faculty@rvu.edu.in', '', '', 12, 'returned'],
+  // Documents & Files
+  ['student@rvu.edu.in', 'lost', 'documents', 'Folder with Marks Cards', 'Administrative Block', 'Clear plastic folder holding 10th and 12th marks cards and photocopies, brought for document verification.', 'student@rvu.edu.in', '', '', 1],
+  ['staff@rvu.edu.in', 'found', 'documents', 'Spiral-bound Project Report', 'School of Management', 'Printed project report of about 60 pages, found in a classroom.', 'staff@rvu.edu.in', 'What colour is the cover?', 'green', 2],
+  ['student@rvu.edu.in', 'lost', 'documents', 'Exam Hall Ticket', 'School of Allied Health Sciences', 'Printed semester-exam hall ticket in a plastic sleeve. Needed for the next exam.', 'student@rvu.edu.in', '', '', 0],
+  ['staff@rvu.edu.in', 'found', 'documents', 'Brown Envelope', 'Post Office', 'Sealed A4 brown envelope with a name written on it, left on the counter.', 'staff@rvu.edu.in', 'Whose name is on the envelope?', 'ananya', 5],
+  ['student@rvu.edu.in', 'lost', 'documents', 'Blue File with Offer Letter', 'School of Business', 'Blue file with an internship offer letter and ID photocopies. Returned through the security desk.', 'student@rvu.edu.in', '', '', 13, 'returned'],
+  // Lab Gear
+  ['student@rvu.edu.in', 'lost', 'lab', 'White Lab Coat', 'School of Pharmacy', 'Full-sleeve lab coat with a name tag stitched on the pocket.', 'student@rvu.edu.in', '', '', 2],
+  ['staff@rvu.edu.in', 'found', 'lab', 'Safety Goggles', 'School of Pure & Applied Sciences', 'Clear safety goggles left in the chemistry lab corridor.', 'staff@rvu.edu.in', 'What is written on the strap?', 'lab 2', 3],
+  ['student@rvu.edu.in', 'found', 'lab', 'Digital Multimeter', 'School of Engineering', 'Yellow multimeter with both probes, found on a workbench after the practical session.', 'student@rvu.edu.in', 'Which brand is printed on it?', 'mastech', 5],
+  ['faculty@rvu.edu.in', 'lost', 'lab', 'Stethoscope', 'School of Allied Health Sciences', 'Black stethoscope in a zipped case, left in a practical room.', 'faculty@rvu.edu.in', '', '', 7],
+  ['student@rvu.edu.in', 'lost', 'lab', 'Mini Drafter Kit', 'School of Engineering', 'Mini drafter in its box with a pack of set squares. A classmate found it and returned it.', 'student@rvu.edu.in', '', '', 14, 'returned']
 ];
 
 function seed(db) {
