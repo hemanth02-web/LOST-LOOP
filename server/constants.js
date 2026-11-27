@@ -6,6 +6,7 @@ const CATEGORIES = [
   { id: 'keys', label: 'Keys' }, { id: 'electronics', label: 'Electronics' }, { id: 'clothing', label: 'Clothing' },
   { id: 'accessories', label: 'Accessories' }, { id: 'wallets', label: 'Wallets & Purses' }, { id: 'stationery', label: 'Stationery' },
   { id: 'sports', label: 'Sports Gear' }, { id: 'documents', label: 'Documents & Files' }, { id: 'lab', label: 'Lab Gear' },
+  { id: 'umbrellas', label: 'Umbrellas' },
   { id: 'other', label: 'Other' }
 ];
 // Real buildings of the RV University Mysuru campus, as named on the official campus plan.

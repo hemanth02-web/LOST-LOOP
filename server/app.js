@@ -44,6 +44,7 @@ function createApp(opts = {}) {
 
   app.use('/api/auth', require('./routes/auth')(db, auth));
   app.use('/api/items', require('./routes/items')(db, auth, uploadDir));
+  app.use('/api/admin', require('./routes/admin')(db, auth));
   app.use('/api', require('./routes/misc')(db));
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
 

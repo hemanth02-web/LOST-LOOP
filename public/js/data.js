@@ -15,6 +15,7 @@
     { id: 'sports',      label: 'Sports Gear', icon: '⚽', tint: '#d6f0d0' },
     { id: 'documents',   label: 'Documents & Files', icon: '📄', tint: '#e2ecf5' },
     { id: 'lab',         label: 'Lab Gear',    icon: '🥼', tint: '#d5eef2' },
+    { id: 'umbrellas',   label: 'Umbrellas',   icon: '☂️', tint: '#e6dcf7' },
     { id: 'other',       label: 'Other',       icon: '📦', tint: '#e3e8f0' }
   ];
   /* Buildings of the RV University Mysuru campus (official plan by YV Architects).

@@ -16,9 +16,9 @@ test('health, meta and stats endpoints work', async () => {
   const c = client(S.base);
   assert.equal((await c.get('/api/health')).json.status, 'ok');
   const meta = (await c.get('/api/meta')).json;
-  assert.equal(meta.categories.length, 13); assert.equal(meta.locations.length, 19);
+  assert.equal(meta.categories.length, 14); assert.equal(meta.locations.length, 19);
   const st = (await c.get('/api/stats')).json;
-  assert.deepEqual([st.active, st.lost, st.found, st.returned, st.users], [31, 15, 16, 6, 4]);
+  assert.deepEqual([st.active, st.lost, st.found, st.returned, st.users], [33, 16, 17, 6, 4]);
 });
 
 test('frontend constants match the server constants', () => {
@@ -62,7 +62,7 @@ test('login: wrong password and unknown email give the same error; logout ends t
 
 test('public list never leaks contact details or verification answers', async () => {
   const items = await find(client(S.base));
-  assert.equal(items.length, 31);
+  assert.equal(items.length, 33);
   items.forEach((i) => { assert.equal(i.contact, undefined); assert.equal(i.verify_answer, undefined); assert.equal(i.answer, undefined); });
   const one = (await client(S.base).get('/api/items/' + items[0].id)).json.item;
   assert.equal(one.contact, undefined);
@@ -71,7 +71,7 @@ test('public list never leaks contact details or verification answers', async ()
 test('search, filters and sorting run in SQL', async () => {
   const c = client(S.base);
   assert.deepEqual((await find(c, '&q=bag')).map((i) => i.title), ['Red Backpack']);
-  assert.equal((await find(c, '&type=lost&role=Student')).length, 12);
+  assert.equal((await find(c, '&type=lost&role=Student')).length, 13);
   assert.equal((await find(c, '&location=Library')).length, 2);
   assert.equal((await find(c, '&category=keys')).length, 1);
   assert.equal((await find(c, '&q=electronics')).length, 2);            // category label search
@@ -84,7 +84,7 @@ test('SQL injection attempts are harmless', async () => {
   const c = client(S.base);
   const r = await c.get('/api/items?q=' + encodeURIComponent("x' OR 1=1; DROP TABLE items;--"));
   assert.equal(r.status, 200); assert.equal(r.json.items.length, 0);
-  assert.equal((await c.get('/api/stats')).json.active, 31);
+  assert.equal((await c.get('/api/stats')).json.active, 33);
   assert.equal((await c.get('/api/items/1%20OR%201=1')).status, 404);
 });
 
@@ -194,4 +194,25 @@ test('security headers and static hardening', async () => {
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(r.headers.get('x-powered-by'), null);
   assert.equal((await fetch(S.base + '/api/nope')).status, 404);
+});
+
+test('reports table is admin-only and filters on the server', async () => {
+  assert.equal((await client(S.base).get('/api/admin/items')).status, 401);
+  const stu = client(S.base); await stu.login('student@rvu.edu.in', 'Demo@1234');
+  assert.equal((await stu.get('/api/admin/items')).status, 403);
+  const admin = client(S.base); await admin.login('admin@rvu.edu.in', 'Admin@1234');
+  const st = (await client(S.base).get('/api/stats')).json;
+  const all = (await admin.get('/api/admin/items')).json;
+  assert.equal(all.summary.total, st.active + st.returned);
+  assert.ok(all.items.every((i) => i.posterEmail && i.contact && typeof i.claims === 'number'));
+  const ret = (await admin.get('/api/admin/items?status=returned')).json.items;
+  assert.equal(ret.length, st.returned); assert.ok(ret.every((i) => i.status === 'returned'));
+  const um = (await admin.get('/api/admin/items?category=umbrellas&type=found')).json.items;
+  assert.deepEqual(um.map((i) => i.title), ['Long Black Umbrella']);
+  const loc = (await admin.get('/api/admin/items?location=' + encodeURIComponent('School of Engineering'))).json.items;
+  assert.ok(loc.length > 0 && loc.every((i) => i.location === 'School of Engineering'));
+  const d = new Date(); d.setDate(d.getDate() - 1); const from = d.toISOString().slice(0, 10);
+  const recent = (await admin.get('/api/admin/items?from=' + from)).json.items;
+  assert.ok(recent.length > 0 && recent.every((i) => i.date >= from));
+  assert.equal((await admin.get('/api/admin/items?from=' + encodeURIComponent("x' OR 1=1--"))).json.summary.total, all.summary.total);
 });

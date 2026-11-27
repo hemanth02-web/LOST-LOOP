@@ -312,7 +312,82 @@
   };
 
   /* ---------- routing ---------- */
-  var ROUTES = ['home', 'browse', 'map', 'returned', 'mine', 'how', 'about'];
+  var ROUTES = ['home', 'browse', 'map', 'returned', 'mine', 'admin', 'how', 'about'];
+  /* ---------- admin: reports register (table) ---------- */
+  var adminF = { q: '', type: 'all', status: 'all', category: 'all', location: 'all', role: 'all', claims: 'all', from: '', to: '', sort: 'new' };
+  var adminRows = [], adminTimer = null, adminToken = 0;
+  views.admin = function (el) {
+    if (!me || !me.isAdmin) {
+      el.innerHTML = '<div class="wrap"><div class="empty"><div class="big">🔐</div><h3>Admins only</h3><p>The reports table is visible only to the LostLoop admin account.</p>' +
+        (me ? '' : '<button class="btn btn-primary" data-open-auth="login">Log in</button>') + '</div></div>';
+      return Promise.resolve();
+    }
+    function opt(v, label, cur) { return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(label) + '</option>'; }
+    el.innerHTML = '<div class="wrap wrap-wide"><div class="page-head"><span class="eyebrow">Admin</span><h1>Reports table</h1>' +
+      '<p>Every report on LostLoop, lost and found, active and returned, with who posted it, where, when and how many claims it has. Click an item to open it.</p></div>' +
+      '<div class="adm-filters" id="admFilters">' +
+        '<div class="f-group adm-q"><label class="f-label" for="aQ">Search</label><input type="text" id="aQ" placeholder="Item, place, name, email, phone or #ID" value="' + esc(adminF.q) + '"></div>' +
+        '<div class="f-group"><label class="f-label" for="aType">Type</label><select id="aType">' + opt('all', 'Lost & found', adminF.type) + opt('lost', 'Lost', adminF.type) + opt('found', 'Found', adminF.type) + '</select></div>' +
+        '<div class="f-group"><label class="f-label" for="aStatus">Status</label><select id="aStatus">' + opt('all', 'Active & returned', adminF.status) + opt('active', 'Active', adminF.status) + opt('returned', 'Returned', adminF.status) + '</select></div>' +
+        '<div class="f-group"><label class="f-label" for="aCat">Category</label><select id="aCat">' + opt('all', 'All categories', adminF.category) + CATS.map(function (c) { return opt(c.id, c.label, adminF.category); }).join('') + '</select></div>' +
+        '<div class="f-group"><label class="f-label" for="aLoc">School / venue</label><select id="aLoc">' + opt('all', 'All campus locations', adminF.location) + LOCS.map(function (l) { return opt(l.id, l.id, adminF.location); }).join('') + '</select></div>' +
+        '<div class="f-group"><label class="f-label" for="aRole">Posted by</label><select id="aRole">' + opt('all', 'Students, Faculty & Staff', adminF.role) + ROLES.map(function (r) { return opt(r, r, adminF.role); }).join('') + '</select></div>' +
+        '<div class="f-group"><label class="f-label" for="aClaims">Claims</label><select id="aClaims">' + opt('all', 'Any', adminF.claims) + opt('any', 'Has claims', adminF.claims) + opt('verified', 'Has a verified claim', adminF.claims) + opt('none', 'No claims yet', adminF.claims) + '</select></div>' +
+        '<div class="f-group"><label class="f-label" for="aFrom">Date from</label><input type="date" id="aFrom" value="' + esc(adminF.from) + '"></div>' +
+        '<div class="f-group"><label class="f-label" for="aTo">Date to</label><input type="date" id="aTo" value="' + esc(adminF.to) + '"></div>' +
+        '<div class="f-group"><label class="f-label" for="aSort">Sort by</label><select id="aSort">' + opt('new', 'Newest report first', adminF.sort) + opt('old', 'Oldest report first', adminF.sort) +
+          opt('date_desc', 'Lost/found date (latest)', adminF.sort) + opt('date_asc', 'Lost/found date (earliest)', adminF.sort) + opt('az', 'Item name (A–Z)', adminF.sort) + opt('location', 'Location (A–Z)', adminF.sort) + opt('claims', 'Most claims', adminF.sort) + '</select></div>' +
+        '<div class="adm-actions"><button type="button" class="btn btn-ghost btn-sm" id="aClear">Clear filters</button><button type="button" class="btn btn-primary btn-sm" id="aCsv">Download CSV</button></div>' +
+      '</div>' +
+      '<div class="adm-sum" id="admSum" aria-live="polite"></div>' +
+      '<div class="adm-table-wrap"><table class="adm-table"><caption class="sr-only">All LostLoop reports</caption><thead><tr>' +
+        '<th scope="col">#</th><th scope="col">Type</th><th scope="col">Item</th><th scope="col">Category</th><th scope="col">School / venue</th><th scope="col">Lost / found on</th>' +
+        '<th scope="col">Reported on</th><th scope="col">Reported by</th><th scope="col">Contact</th><th scope="col">Claims</th><th scope="col">Status</th>' +
+      '</tr></thead><tbody id="admBody"><tr><td colspan="11" class="adm-empty">Loading…</td></tr></tbody></table></div></div>';
+    var map = { aType: 'type', aStatus: 'status', aCat: 'category', aLoc: 'location', aRole: 'role', aClaims: 'claims', aFrom: 'from', aTo: 'to', aSort: 'sort' };
+    Object.keys(map).forEach(function (id) { $('#' + id).addEventListener('change', function (e) { adminF[map[id]] = e.target.value; loadAdmin(); }); });
+    $('#aQ').addEventListener('input', function (e) { adminF.q = e.target.value; clearTimeout(adminTimer); adminTimer = setTimeout(loadAdmin, 300); });
+    $('#aClear').addEventListener('click', function () { adminF = { q: '', type: 'all', status: 'all', category: 'all', location: 'all', role: 'all', claims: 'all', from: '', to: '', sort: 'new' }; views.admin(el); });
+    $('#aCsv').addEventListener('click', downloadCsv);
+    $('#admBody').addEventListener('click', function (e) { var b = e.target.closest('[data-open-id]'); if (b) openItem(Number(b.getAttribute('data-open-id'))); });
+    return loadAdmin();
+  };
+  function loadAdmin() {
+    var token = ++adminToken, p = [];
+    Object.keys(adminF).forEach(function (k) { var v = adminF[k]; if (v && v !== 'all' && !(k === 'sort' && v === 'new')) p.push(k + '=' + encodeURIComponent(v.trim ? v.trim() : v)); });
+    return api('GET', '/api/admin/items' + (p.length ? '?' + p.join('&') : '')).then(function (r) {
+      if (token !== adminToken || !$('#admBody')) return;
+      adminRows = r.items;
+      var s = r.summary;
+      $('#admSum').innerHTML = '<span><b>' + s.total + '</b> reports</span><span class="lost"><b>' + s.lost + '</b> lost</span><span class="found"><b>' + s.found + '</b> found</span>' +
+        '<span><b>' + s.active + '</b> active</span><span class="ret"><b>' + s.returned + '</b> returned</span>';
+      $('#admBody').innerHTML = r.items.length ? r.items.map(function (it) {
+        var c = cat(it.category);
+        return '<tr><td class="num">' + it.id + '</td>' +
+          '<td><span class="badge inline ' + esc(it.type) + '">' + esc(it.type) + '</span></td>' +
+          '<td><button type="button" class="adm-link" data-open-id="' + it.id + '">' + esc(it.title) + '</button></td>' +
+          '<td class="nowrap">' + c.icon + ' ' + esc(c.label) + '</td>' +
+          '<td>' + esc(it.location) + '</td>' +
+          '<td class="nowrap">' + fmtDate(it.date) + '</td>' +
+          '<td class="nowrap">' + fmtDate(isoDay(it.createdAt)) + '</td>' +
+          '<td class="nowrap"><b>' + esc(it.poster) + '</b> <span class="role ' + esc(it.role) + '">' + esc(it.role) + '</span><small>' + esc(it.posterEmail) + '</small></td>' +
+          '<td class="nowrap">' + esc(it.contact) + '</td>' +
+          '<td class="num">' + (it.claims ? it.claims + (it.verified ? ' <small class="ok">' + it.verified + ' verified</small>' : '') : '<span class="muted">0</span>') + '</td>' +
+          '<td class="nowrap">' + (it.status === 'returned' ? '<span class="st ret">Returned</span><small>' + fmtDate(isoDay(it.returnedAt)) + '</small>' : '<span class="st act">Active</span>') + '</td></tr>';
+      }).join('') : '<tr><td colspan="11" class="adm-empty">No reports match these filters.</td></tr>';
+    });
+  }
+  function isoDay(ts) { if (!ts) return ''; var d = new Date(ts); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function downloadCsv() {
+    var head = ['ID', 'Type', 'Item', 'Category', 'School / venue', 'Lost or found on', 'Reported on', 'Reported by', 'Role', 'Poster email', 'Contact', 'Claims', 'Verified claims', 'Status', 'Returned on'];
+    var lines = [head].concat(adminRows.map(function (it) {
+      return [it.id, it.type, it.title, cat(it.category).label, it.location, it.date, isoDay(it.createdAt), it.poster, it.role, it.posterEmail, it.contact, it.claims, it.verified, it.status, isoDay(it.returnedAt)];
+    })).map(function (row) { return row.map(function (v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }).join(','); });
+    var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'lostloop-reports-' + today() + '.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
   function route() {
     var h = location.hash.replace(/^#\/?/, '');
     var name = h.split('?')[0] || 'home';
@@ -328,7 +403,7 @@
     if (!window.__noScroll) window.scrollTo(0, 0);
     return p;
   }
-  function cap(s) { return { how: 'How it works', browse: 'Browse items', map: 'Campus map', mine: 'My reports' }[s] || s.charAt(0).toUpperCase() + s.slice(1); }
+  function cap(s) { return { how: 'How it works', browse: 'Browse items', map: 'Campus map', mine: 'My reports', admin: 'Reports table' }[s] || s.charAt(0).toUpperCase() + s.slice(1); }
   function refresh() { return route(); }
   function go(h) { if (location.hash === h) route(); else location.hash = h; }
 
@@ -341,6 +416,8 @@
       a.innerHTML = '<button class="btn btn-ghost btn-sm" type="button" data-open-auth="login">Log in</button><button class="btn btn-ghost btn-sm hide-sm" type="button" data-open-auth="register">Sign up</button>';
     }
     $('#navMine').hidden = !me;
+    $('#navAdmin').hidden = !(me && me.isAdmin);
+    document.body.classList.toggle('is-admin', !!(me && me.isAdmin));
   }
 
   var authDlg = $('#authDlg'), authForm = $('#authForm'), authMode = 'login';
@@ -385,7 +462,7 @@
   function logout() {
     api('POST', '/api/auth/logout').catch(function () {}).then(function () {
       me = null; renderAuthArea(); toast('Logged out.');
-      if (location.hash === '#/mine') go('#/'); else refresh();
+      if (location.hash === '#/mine' || location.hash === '#/admin') go('#/'); else refresh();
     });
   }
 

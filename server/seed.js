@@ -53,6 +53,9 @@ const ITEMS = [
   ['staff@rvu.edu.in', 'found', 'lab', 'Safety Goggles', 'School of Pure & Applied Sciences', 'Clear safety goggles left in the chemistry lab corridor.', 'staff@rvu.edu.in', 'What is written on the strap?', 'lab 2', 3],
   ['student@rvu.edu.in', 'found', 'lab', 'Digital Multimeter', 'School of Engineering', 'Yellow multimeter with both probes, found on a workbench after the practical session.', 'student@rvu.edu.in', 'Which brand is printed on it?', 'mastech', 5],
   ['faculty@rvu.edu.in', 'lost', 'lab', 'Stethoscope', 'School of Allied Health Sciences', 'Black stethoscope in a zipped case, left in a practical room.', 'faculty@rvu.edu.in', '', '', 7],
+  // Umbrellas
+  ['student@rvu.edu.in', 'lost', 'umbrellas', 'Navy Folding Umbrella', "Girls' Hostel", 'Three-fold navy umbrella in a matching sleeve, left at the hostel entrance during the evening rain.', 'student@rvu.edu.in', '', '', 1],
+  ['staff@rvu.edu.in', 'found', 'umbrellas', 'Long Black Umbrella', 'School of Engineering', 'Long umbrella with a curved wooden handle, left in a stand near the first-floor staircase.', 'staff@rvu.edu.in', 'What is tied to the handle?', 'ribbon', 2],
   ['student@rvu.edu.in', 'lost', 'lab', 'Mini Drafter Kit', 'School of Engineering', 'Mini drafter in its box with a pack of set squares. A classmate found it and returned it.', 'student@rvu.edu.in', '', '', 14, 'returned']
 ];
 

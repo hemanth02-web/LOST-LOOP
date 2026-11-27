@@ -474,3 +474,41 @@ dialog::backdrop{background:rgba(11,21,48,.62);backdrop-filter:blur(4px)}
 .m3-compact .m3-b{min-width:15px;height:15px;font-size:10px}
 .m3-pin.m3-behind{opacity:.35;transform-origin:center}
 .m3-pin.m3-behind:hover,.m3-pin.m3-behind:focus-visible{opacity:1}
+/* admin reports table */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.adm-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 16px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);margin-bottom:18px}
+.adm-filters .adm-q{grid-column:span 2}
+.adm-filters select,.adm-filters input{padding:9px 12px;font-size:14px}
+.adm-filters select{padding-right:36px}
+.adm-actions{grid-column:span 2;display:flex;gap:10px;align-items:end;justify-content:flex-end}
+.adm-sum{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.adm-sum span{padding:6px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.adm-sum b{color:var(--text);margin-right:2px}
+.adm-sum .lost b{color:var(--lost)}.adm-sum .found b{color:var(--found)}
+.adm-table-wrap{overflow:auto;max-height:72vh;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);margin-bottom:48px}
+.adm-table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;min-width:1180px}
+.adm-table th{position:sticky;top:0;z-index:1;background:var(--surface-2);text-align:left;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.adm-table td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.adm-table tbody tr:hover td{background:color-mix(in srgb,var(--brand) 5%,transparent)}
+.adm-table tbody tr:last-child td{border-bottom:0}
+.adm-table td small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+.adm-table td small.ok{display:inline;color:var(--found);font-weight:600}
+.adm-table .num{font-variant-numeric:tabular-nums;color:var(--muted)}
+.adm-table .nowrap{white-space:nowrap}
+.adm-table .badge{font-size:10.5px;padding:4px 9px}
+.adm-table .role{font-size:11px;padding:2px 8px;margin-left:4px}
+.adm-link{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--brand);cursor:pointer;text-align:left}
+.adm-link:hover{text-decoration:underline}
+.adm-link:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:4px}
+.st{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.st.act{background:var(--brand-soft);color:var(--brand)}.st.ret{background:var(--navy);color:#fff}
+.adm-empty{text-align:center;color:var(--muted);padding:36px!important}
+@media (max-width:1060px){.adm-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.adm-actions{grid-column:span 3}}
+@media (max-width:640px){.adm-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px;gap:10px}.adm-filters .adm-q,.adm-actions{grid-column:1/-1}.adm-actions{justify-content:stretch}.adm-actions .btn{flex:1}.adm-table-wrap{max-height:none}}
+
+.adm-table td:nth-child(3){min-width:170px}.adm-table td:nth-child(5){min-width:150px}
+.adm-table td:nth-child(8) b{white-space:nowrap}
+body.is-admin .who{display:none}
+@media (max-width:1320px){body.is-admin .nav a{padding-inline:10px}}
+.wrap.wrap-wide{width:min(1520px,100% - 48px)}
+@media (max-width:640px){.wrap.wrap-wide{width:calc(100% - 28px)}}
